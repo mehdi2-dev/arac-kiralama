@@ -6,6 +6,10 @@ use App\Repository\VehicleRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\Request;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\Vehicle;
+use App\Enum\VehicleStatus;
 
 final class VehicleController extends AbstractController
 {
@@ -28,5 +32,23 @@ final class VehicleController extends AbstractController
             return $this->json(['error' => 'Araç bulunamadı'], 404);
         }
         return $this->json($vehicle->toArray());
+    }
+
+    #[Route('/vehicles', name: 'vehicle_create', methods: ['POST'])]
+    public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
+    {
+        $data = $request->toArray();
+        $vehicle = new Vehicle();
+        $vehicle->setBrand($data['brand']);
+        $vehicle->setModel($data['model']);
+        $vehicle->setPlate($data['plate']);
+        $vehicle->setModelYear($data['modelYear']);
+        $vehicle->setMileage($data['mileage']);
+        $vehicle->setDailyRate($data['dailyRate']);
+        $vehicle->setStatus(VehicleStatus::Available);
+        $entityManager->persist($vehicle);
+        $entityManager->flush();
+
+        return $this->json($vehicle->toArray(), 201);
     }
 }
