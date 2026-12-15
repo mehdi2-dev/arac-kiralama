@@ -123,4 +123,19 @@ class Customer
 
         return $this;
     }
+
+    public function toArray(): array
+    {
+        return
+            [
+                'id' => $this->id,
+                'fullName' => $this->fullName,
+                'nationalId' => $this->nationalId,
+                'phone' => $this->phone,
+                'email' => $this->email,
+                'licenseNumber' => $this->licenseNumber,
+                'birthDate' => $this->birthDate->format('Y-m-d'),
+                'licenseIssueDate' => $this->licenseIssueDate->format('Y-m-d'),
+            ];
+    }
 }
