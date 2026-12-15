@@ -69,4 +69,17 @@ final class VehicleController extends AbstractController
         $entityManager->flush();
         return $this->json($vehicle->toArray(), 200);
     }
+
+    #[Route('/vehicles/{id}', name: 'vehicle_delete', methods: ['DELETE'])]
+    public function delete(int $id, VehicleRepository $vehicleRepository, EntityManagerInterface $entityManager): JsonResponse
+    {
+
+        $vehicle = $vehicleRepository->find($id);
+        if ($vehicle === null) {
+            return $this->json(['error' => 'Araç bulunamadı'], 404);
+        }
+        $entityManager->remove($vehicle);
+        $entityManager->flush();
+        return $this->json(null, 204);
+    }
 }
