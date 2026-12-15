@@ -51,4 +51,22 @@ final class VehicleController extends AbstractController
 
         return $this->json($vehicle->toArray(), 201);
     }
+
+    #[Route('/vehicles/{id}', name: 'vehicle_update', methods: ['PUT'])]
+    public function update(int $id, Request $request, VehicleRepository $vehicleRepository, EntityManagerInterface $entityManager): JsonResponse
+    {
+        $vehicle = $vehicleRepository->find($id);
+        if ($vehicle === null) {
+            return $this->json(['error' => 'Araç bulunamadı'], 404);
+        }
+        $data = $request->toArray();
+        $vehicle->setBrand($data['brand']);
+        $vehicle->setModel($data['model']);
+        $vehicle->setPlate($data['plate']);
+        $vehicle->setModelYear($data['modelYear']);
+        $vehicle->setMileage($data['mileage']);
+        $vehicle->setDailyRate($data['dailyRate']);
+        $entityManager->flush();
+        return $this->json($vehicle->toArray(), 200);
+    }
 }
