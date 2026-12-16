@@ -170,6 +170,25 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         marshaller?: scalar|Param|null, // The marshaller service to use for this pool. // Resolved at compile time
  *     }>,
  * }
+ * @psalm-type ValidationConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     enable_attributes?: bool|Param, // Resolved at compile time // Default: true
+ *     static_method?: Param|string|list<scalar|Param|null>,
+ *     translation_domain?: scalar|Param|null, // Default: "validators"
+ *     email_validation_mode?: "html5"|"html5-allow-no-tld"|"strict"|Param, // Default: "html5"
+ *     mapping?: array{
+ *         paths?: list<scalar|Param|null>,
+ *     },
+ *     not_compromised_password?: bool|array{
+ *         enabled?: bool|Param|null, // When disabled, compromised passwords will be accepted as valid. Defaults to false when "framework.test" is enabled, to true otherwise. // Resolved at compile time // Default: null
+ *         endpoint?: scalar|Param|null, // API endpoint for the NotCompromisedPassword Validator. // Default: null
+ *     },
+ *     disable_translation?: bool|Param, // Resolved at compile time // Default: false
+ *     property_metadata_existence_check?: bool|Param, // When enabled, validateProperty() and validatePropertyValue() throw an exception if no metadata is found for the given property. // Resolved at compile time // Default: false
+ *     auto_mapping?: array<string, array{ // Default: []
+ *         services?: list<scalar|Param|null>,
+ *     }>,
+ * }
  * @psalm-type FrameworkConfig = array{
  *     secret?: scalar|Param|null, // A secret that must not change. The options that sign data default to it and take a list of secrets to rotate theirs.
  *     http_method_override?: bool|Param, // Set true to enable support for the '_method' request parameter to determine the intended HTTP method on POST requests. // Resolved at compile time // Default: false
@@ -247,7 +266,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     assets?: mixed,
  *     asset_mapper?: mixed,
  *     translator?: mixed,
- *     validation?: mixed,
+ *     validation?: ValidationConfig,
  *     serializer?: mixed,
  *     property_access?: mixed,
  *     type_info?: mixed,
@@ -717,6 +736,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     services?: ServicesConfig,
  *     router?: RouterConfig,
  *     cache?: CacheConfig,
+ *     validation?: ValidationConfig,
  *     framework?: FrameworkConfig,
  *     doctrine?: DoctrineConfig,
  *     doctrine_migrations?: DoctrineMigrationsConfig,
@@ -726,6 +746,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         validation?: ValidationConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
@@ -737,6 +758,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         validation?: ValidationConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
@@ -747,6 +769,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         validation?: ValidationConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
