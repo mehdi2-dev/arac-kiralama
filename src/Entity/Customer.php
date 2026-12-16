@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\CustomerRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CustomerRepository::class)]
 class Customer
@@ -15,24 +16,40 @@ class Customer
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 50)]
     private ?string $fullName = null;
-
+    
     #[ORM\Column(length: 11, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Regex(pattern: '/^\d{11}$/')]
     private ?string $nationalId = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank]
+    #[Assert\Regex(pattern: '/^05\d{9}$/')]
     private ?string $phone = null;
 
     #[ORM\Column(length: 255, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Email]
+    #[Assert\Length(max: 255)]
     private ?string $email = null;
 
     #[ORM\Column(length: 20, unique: true)]
+    #[Assert\NotBlank]
+    #[Assert\Length(max: 20)]
     private ?string $licenseNumber = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotBlank]
+    #[Assert\LessThan('today')]
     private ?\DateTimeImmutable $birthDate = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotBlank]
+    #[Assert\LessThanOrEqual('today')]
+    #[Assert\GreaterThan(propertyPath: 'birthDate')]
     private ?\DateTimeImmutable $licenseIssueDate = null;
 
     public function getId(): ?int
@@ -45,7 +62,7 @@ class Customer
         return $this->fullName;
     }
 
-    public function setFullName(string $fullName): static
+    public function setFullName(?string $fullName): static
     {
         $this->fullName = $fullName;
 
@@ -57,7 +74,7 @@ class Customer
         return $this->nationalId;
     }
 
-    public function setNationalId(string $nationalId): static
+    public function setNationalId(?string $nationalId): static
     {
         $this->nationalId = $nationalId;
 
@@ -69,7 +86,7 @@ class Customer
         return $this->phone;
     }
 
-    public function setPhone(string $phone): static
+    public function setPhone(?string $phone): static
     {
         $this->phone = $phone;
 
@@ -81,7 +98,7 @@ class Customer
         return $this->email;
     }
 
-    public function setEmail(string $email): static
+    public function setEmail(?string $email): static
     {
         $this->email = $email;
 
@@ -93,7 +110,7 @@ class Customer
         return $this->licenseNumber;
     }
 
-    public function setLicenseNumber(string $licenseNumber): static
+    public function setLicenseNumber(?string $licenseNumber): static
     {
         $this->licenseNumber = $licenseNumber;
 
@@ -105,7 +122,7 @@ class Customer
         return $this->birthDate;
     }
 
-    public function setBirthDate(\DateTimeImmutable $birthDate): static
+    public function setBirthDate(?\DateTimeImmutable $birthDate): static
     {
         $this->birthDate = $birthDate;
 
@@ -117,7 +134,7 @@ class Customer
         return $this->licenseIssueDate;
     }
 
-    public function setLicenseIssueDate(\DateTimeImmutable $licenseIssueDate): static
+    public function setLicenseIssueDate(?\DateTimeImmutable $licenseIssueDate): static
     {
         $this->licenseIssueDate = $licenseIssueDate;
 

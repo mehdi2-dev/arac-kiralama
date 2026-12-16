@@ -9,6 +9,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Customer;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 final class CustomerController extends AbstractController
 {
@@ -35,39 +37,63 @@ final class CustomerController extends AbstractController
     }
 
     #[Route('/customers', name: 'customer_create', methods: ['POST'])]
-    public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
+    public function create(Request $request, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
     {
         $data = $request->toArray();
         $customer = new Customer();
-        $customer->setFullName($data['fullName']);
-        $customer->setNationalId($data['nationalId']);
-        $customer->setPhone($data['phone']);
-        $customer->setEmail($data['email']);
-        $customer->setLicenseNumber($data['licenseNumber']);
-        $customer->setBirthDate(new \DateTimeImmutable($data['birthDate']));
-        $customer->setLicenseIssueDate(new \DateTimeImmutable($data['licenseIssueDate']));
+        $customer->setFullName($data['fullName'] ?? null);
+        $customer->setNationalId($data['nationalId'] ?? null);
+        $customer->setPhone($data['phone'] ?? null);
+        $customer->setEmail($data['email'] ?? null);
+        $customer->setLicenseNumber($data['licenseNumber'] ?? null);
+        $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
+        $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
+        $errors = $validator->validate($customer);
+        if (count($errors) > 0) {
+            $messages = [];
+            foreach ($errors as $error) {
+                $messages[$error->getPropertyPath()] = $error->getMessage();
+            }
+            return $this->json(['errors' => $messages], 422);
+        }
         $entityManager->persist($customer);
-        $entityManager->flush();
+        try {
+            $entityManager->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            return $this->json(['error' => 'Bu TC, e-posta veya ehliyet numarası ile kayıtlı bir müşteri zaten var'], 409);
+        }
 
         return $this->json($customer->toArray(), 201);
     }
 
     #[Route('/customers/{id}', name: 'customer_update', methods: ['PUT'])]
-    public function update(int $id, Request $request, CustomerRepository $customerRepository, EntityManagerInterface $entityManager): JsonResponse
+    public function update(int $id, Request $request, CustomerRepository $customerRepository, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
     {
         $customer = $customerRepository->find($id);
         if ($customer === null) {
             return $this->json(['error' => 'Müşteri bulunamadı'], 404);
         }
         $data = $request->toArray();
-        $customer->setFullName($data['fullName']);
-        $customer->setNationalId($data['nationalId']);
-        $customer->setPhone($data['phone']);
-        $customer->setEmail($data['email']);
-        $customer->setLicenseNumber($data['licenseNumber']);
-        $customer->setBirthDate(new \DateTimeImmutable($data['birthDate']));
-        $customer->setLicenseIssueDate(new \DateTimeImmutable($data['licenseIssueDate']));
-        $entityManager->flush();
+        $customer->setFullName($data['fullName'] ?? null);
+        $customer->setNationalId($data['nationalId'] ?? null);
+        $customer->setPhone($data['phone'] ?? null);
+        $customer->setEmail($data['email'] ?? null);
+        $customer->setLicenseNumber($data['licenseNumber'] ?? null);
+        $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
+        $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
+        $errors = $validator->validate($customer);
+        if (count($errors) > 0) {
+            $messages = [];
+            foreach ($errors as $error) {
+                $messages[$error->getPropertyPath()] = $error->getMessage();
+            }
+            return $this->json(['errors' => $messages], 422);
+        }
+        try {
+            $entityManager->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            return $this->json(['error' => 'Bu TC, e-posta veya ehliyet numarası ile kayıtlı bir müşteri zaten var'], 409);
+        }
         return $this->json($customer->toArray(), 200);
     }
 
