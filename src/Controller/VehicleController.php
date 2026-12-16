@@ -11,6 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Vehicle;
 use App\Enum\VehicleStatus;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 final class VehicleController extends AbstractController
 {
@@ -56,7 +57,11 @@ final class VehicleController extends AbstractController
             return $this->json(['errors' => $messages], 422);
         }
         $entityManager->persist($vehicle);
-        $entityManager->flush();
+        try {
+            $entityManager->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            return $this->json(['error' => 'Bu plaka ile kayıtlı bir araç zaten var'], 409);
+        }
         return $this->json($vehicle->toArray(), 201);
     }
 
@@ -82,7 +87,11 @@ final class VehicleController extends AbstractController
             }
             return $this->json(['errors' => $messages], 422);
         }
-        $entityManager->flush();
+        try {
+            $entityManager->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            return $this->json(['error' => 'Bu plaka ile kayıtlı bir araç zaten var'], 409);
+        }
         return $this->json($vehicle->toArray(), 200);
     }
 
