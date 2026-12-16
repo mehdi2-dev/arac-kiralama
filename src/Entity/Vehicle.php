@@ -59,7 +59,7 @@ class Vehicle
         return $this->brand;
     }
 
-    public function setBrand(string $brand): static
+    public function setBrand(?string $brand): static
     {
         $this->brand = $brand;
 
@@ -71,7 +71,7 @@ class Vehicle
         return $this->model;
     }
 
-    public function setModel(string $model): static
+    public function setModel(?string $model): static
     {
         $this->model = $model;
 
@@ -83,7 +83,7 @@ class Vehicle
         return $this->plate;
     }
 
-    public function setPlate(string $plate): static
+    public function setPlate(?string $plate): static
     {
         $this->plate = $plate;
 
@@ -95,7 +95,7 @@ class Vehicle
         return $this->modelYear;
     }
 
-    public function setModelYear(int $modelYear): static
+    public function setModelYear(?int $modelYear): static
     {
         $this->modelYear = $modelYear;
 
@@ -107,7 +107,7 @@ class Vehicle
         return $this->mileage;
     }
 
-    public function setMileage(int $mileage): static
+    public function setMileage(?int $mileage): static
     {
         $this->mileage = $mileage;
 
@@ -119,7 +119,7 @@ class Vehicle
         return $this->dailyRate;
     }
 
-    public function setDailyRate(string $dailyRate): static
+    public function setDailyRate(?string $dailyRate): static
     {
         $this->dailyRate = $dailyRate;
 

@@ -41,12 +41,12 @@ final class VehicleController extends AbstractController
     {
         $data = $request->toArray();
         $vehicle = new Vehicle();
-        $vehicle->setBrand($data['brand']);
-        $vehicle->setModel($data['model']);
-        $vehicle->setPlate($data['plate']);
-        $vehicle->setModelYear($data['modelYear']);
-        $vehicle->setMileage($data['mileage']);
-        $vehicle->setDailyRate($data['dailyRate']);
+        $vehicle->setBrand($data['brand'] ?? null);
+        $vehicle->setModel($data['model'] ?? null);
+        $vehicle->setPlate($data['plate'] ?? null);
+        $vehicle->setModelYear($data['modelYear'] ?? null);
+        $vehicle->setMileage($data['mileage'] ?? null);
+        $vehicle->setDailyRate($data['dailyRate'] ?? null);
         $vehicle->setStatus(VehicleStatus::Available);
         $errors = $validator->validate($vehicle);
         if (count($errors) > 0) {
@@ -73,12 +73,12 @@ final class VehicleController extends AbstractController
             return $this->json(['error' => 'Araç bulunamadı'], 404);
         }
         $data = $request->toArray();
-        $vehicle->setBrand($data['brand']);
-        $vehicle->setModel($data['model']);
-        $vehicle->setPlate($data['plate']);
-        $vehicle->setModelYear($data['modelYear']);
-        $vehicle->setMileage($data['mileage']);
-        $vehicle->setDailyRate($data['dailyRate']);
+        $vehicle->setBrand($data['brand'] ?? null);
+        $vehicle->setModel($data['model'] ?? null);
+        $vehicle->setPlate($data['plate'] ?? null);
+        $vehicle->setModelYear($data['modelYear'] ?? null);
+        $vehicle->setMileage($data['mileage'] ?? null);
+        $vehicle->setDailyRate($data['dailyRate'] ?? null);
         $errors = $validator->validate($vehicle);
         if (count($errors) > 0) {
             $messages = [];
