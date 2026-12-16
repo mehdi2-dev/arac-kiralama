@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Vehicle;
 use App\Enum\VehicleStatus;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class VehicleController extends AbstractController
 {
@@ -35,7 +36,7 @@ final class VehicleController extends AbstractController
     }
 
     #[Route('/vehicles', name: 'vehicle_create', methods: ['POST'])]
-    public function create(Request $request, EntityManagerInterface $entityManager): JsonResponse
+    public function create(Request $request, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
     {
         $data = $request->toArray();
         $vehicle = new Vehicle();
@@ -46,9 +47,16 @@ final class VehicleController extends AbstractController
         $vehicle->setMileage($data['mileage']);
         $vehicle->setDailyRate($data['dailyRate']);
         $vehicle->setStatus(VehicleStatus::Available);
+        $errors = $validator->validate($vehicle);
+    if (count($errors) > 0) {
+        $messages = [];
+            foreach ($errors as $error) {
+                $messages[$error->getPropertyPath()]= $error->getMessage();
+            }
+            return $this->json(['errors' => $messages], 422);
+        }
         $entityManager->persist($vehicle);
         $entityManager->flush();
-
         return $this->json($vehicle->toArray(), 201);
     }
 
