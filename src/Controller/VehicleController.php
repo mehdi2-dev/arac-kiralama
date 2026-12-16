@@ -48,10 +48,10 @@ final class VehicleController extends AbstractController
         $vehicle->setDailyRate($data['dailyRate']);
         $vehicle->setStatus(VehicleStatus::Available);
         $errors = $validator->validate($vehicle);
-    if (count($errors) > 0) {
-        $messages = [];
+        if (count($errors) > 0) {
+            $messages = [];
             foreach ($errors as $error) {
-                $messages[$error->getPropertyPath()]= $error->getMessage();
+                $messages[$error->getPropertyPath()] = $error->getMessage();
             }
             return $this->json(['errors' => $messages], 422);
         }
@@ -61,7 +61,7 @@ final class VehicleController extends AbstractController
     }
 
     #[Route('/vehicles/{id}', name: 'vehicle_update', methods: ['PUT'])]
-    public function update(int $id, Request $request, VehicleRepository $vehicleRepository, EntityManagerInterface $entityManager): JsonResponse
+    public function update(int $id, Request $request, VehicleRepository $vehicleRepository, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
     {
         $vehicle = $vehicleRepository->find($id);
         if ($vehicle === null) {
@@ -74,6 +74,14 @@ final class VehicleController extends AbstractController
         $vehicle->setModelYear($data['modelYear']);
         $vehicle->setMileage($data['mileage']);
         $vehicle->setDailyRate($data['dailyRate']);
+        $errors = $validator->validate($vehicle);
+        if (count($errors) > 0) {
+            $messages = [];
+            foreach ($errors as $error) {
+                $messages[$error->getPropertyPath()] = $error->getMessage();
+            }
+            return $this->json(['errors' => $messages], 422);
+        }
         $entityManager->flush();
         return $this->json($vehicle->toArray(), 200);
     }
