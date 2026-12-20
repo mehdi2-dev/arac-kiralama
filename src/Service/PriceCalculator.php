@@ -19,4 +19,17 @@ class PriceCalculator
 
         return max(1, $days);
     }
+
+    public function discountRate(int $days, int $completedRentals): int
+    {
+        if ($days >= 30) {
+            return 20;
+        }
+
+        if ($days >= 7 || $completedRentals >= 5) {
+            return 10;
+        }
+
+        return 0;
+    }
 }
