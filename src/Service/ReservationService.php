@@ -36,4 +36,15 @@ class ReservationService
             throw new \DomainException('Bu Tarihlerde Bu Araç Müsait Değil');
         }
     }
+
+    private function checkDates(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): void
+    {
+        if ($endAt <= $startAt) {
+            throw new \DomainException('Rezervasyon Bitiş Tarihi Başlangıçtan Sonra Olmalı');
+        }
+        
+        if ($startAt < new \DateTimeImmutable()) {
+            throw new \DomainException('Rezervasyon Başlangıcı Geçmiş Tarihli Olamaz');
+        }
+    }
 }
