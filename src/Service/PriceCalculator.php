@@ -32,4 +32,11 @@ class PriceCalculator
 
         return 0;
     }
+
+        public function calculatePrice(string $dailyRate, int $days, int $discountRate): string
+    {
+        $subtotal = bcmul($dailyRate, (string) $days, 2);
+        $discount = bcdiv(bcmul($subtotal, (string) $discountRate, 2), '100', 2);
+        return bcsub($subtotal, $discount, 2);
+    }
 }
