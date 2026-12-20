@@ -1,0 +1,22 @@
+<?php
+
+
+namespace App\Service;
+
+class PriceCalculator
+{
+    private const SECONDS_PER_DAY = 24 * 3600;
+    private const TOLERANCE_SECONDS = 2 * 3600;  
+
+    public function countDays(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): int
+    {
+        $seconds = $endAt->getTimestamp() - $startAt->getTimestamp();
+        $days = intdiv($seconds, self::SECONDS_PER_DAY);
+        $remaining = $seconds % self::SECONDS_PER_DAY;
+        if ($remaining > self::TOLERANCE_SECONDS) {
+            $days++;
+        }
+
+        return max(1, $days);
+    }
+}
