@@ -8,6 +8,7 @@ use App\Entity\Vehicle;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Reservation;
 use App\Enum\ReservationStatus;
+use App\Enum\VehicleStatus;
 
 class ReservationService
 {
@@ -19,9 +20,11 @@ class ReservationService
         public function create(Vehicle $vehicle, Customer $customer, \DateTimeImmutable $startAt, \DateTimeImmutable $endAt): Reservation
     {
         $this->checkDates ($startAt, $endAt);
+        $this->checkVehicleStatus($vehicle);
         $this->checkAge ($customer, $startAt);
         $this->checkLicense($customer, $startAt);
         $this->checkOverlap($vehicle, $startAt, $endAt);
+       
 
         $days = $this->priceCalculator->countDays($startAt, $endAt);
         $discountRate = $this->priceCalculator->discountRate($days, 0);
@@ -66,13 +69,21 @@ class ReservationService
         }
     }
     private function checkDates(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): void
+    
     {
+        
         if ($endAt <= $startAt) {
             throw new \DomainException('Rezervasyon Bitiş Tarihi Başlangıçtan Sonra Olmalı');
         }
 
         if ($startAt < new \DateTimeImmutable()) {
             throw new \DomainException('Rezervasyon Başlangıcı Geçmiş Tarihli Olamaz');
+        }
+    }
+        private function checkVehicleStatus(Vehicle $vehicle): void
+    {
+        if ($vehicle->getStatus() === VehicleStatus::Maintenance) {
+            throw new \DomainException('Araç Bakımda');
         }
     }
 }
