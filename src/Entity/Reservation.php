@@ -38,6 +38,9 @@ class Reservation
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    private ?string $cancellationFee = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -139,5 +142,17 @@ class Reservation
             'status' => $this->status->value,
             'createdAt' => $this->createdAt->format('Y-m-d H:i'),
         ];
+    }
+
+    public function getCancellationFee(): ?string
+    {
+        return $this->cancellationFee;
+    }
+
+    public function setCancellationFee(?string $cancellationFee): static
+    {
+        $this->cancellationFee = $cancellationFee;
+
+        return $this;
     }
 }
