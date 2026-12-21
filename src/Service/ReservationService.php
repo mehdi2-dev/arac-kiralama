@@ -44,7 +44,7 @@ class ReservationService
 
         return $reservation;
     }
-    private function checkAge(Customer $customer, \DateTimeImmutable $startAt): void
+    public function checkAge(Customer $customer, \DateTimeImmutable $startAt): void
     {
         $minimumAgeDate = $customer->getBirthDate()->modify('+21 years');
 
@@ -53,7 +53,7 @@ class ReservationService
         }
     }
 
-    private function checkLicense(Customer $customer, \DateTimeImmutable $startAt): void
+    public function checkLicense(Customer $customer, \DateTimeImmutable $startAt): void
     {
         $minimumLicenseIssueDate = $customer->getLicenseIssueDate()->modify('+2 years');
 
