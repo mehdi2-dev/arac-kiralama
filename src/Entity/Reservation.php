@@ -126,4 +126,18 @@ class Reservation
 
         return $this;
     }
+    public function toArray(): array
+    {
+        return
+        [
+            'id' => $this->id,
+            'vehicleId' => $this->getVehicle()->getId(),
+            'customerId' => $this->getCustomer()->getId(),
+            'startAt' => $this->startAt->format('Y-m-d H:i'),
+            'endAt' => $this->endAt->format('Y-m-d H:i'),
+            'estimatedPrice' => $this->estimatedPrice,
+            'status' => $this->status->value,
+            'createdAt' => $this->createdAt->format('Y-m-d H:i'),
+        ];
+    }
 }
