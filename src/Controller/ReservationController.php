@@ -2,17 +2,37 @@
 
 namespace App\Controller;
 
-use App\Entity\Customer;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\Request;
 use App\Repository\VehicleRepository;
 use App\Repository\CustomerRepository;
+use App\Repository\ReservationRepository;
 use App\Service\ReservationService;
 
 final class ReservationController extends AbstractController
 {
+    #[Route('/reservations', name: 'reservation_list', methods: ['GET'])]
+    public function list(ReservationRepository $reservationRepository): JsonResponse
+    {
+        $reservations = $reservationRepository->findAll();
+        $data = [];
+        foreach ($reservations as $reservation) {
+            $data[] = $reservation->toArray();
+        }
+        return $this->json($data);
+    }
+
+    #[Route('/reservations/{id}', name: 'reservation_show', methods: ['GET'])]
+    public function show(int $id, ReservationRepository $reservationRepository): JsonResponse
+    {
+        $reservation = $reservationRepository->find($id);
+        if ($reservation === null) {
+            return $this->json(['error' => 'Rezervasyon bulunamadı'], 404);
+        }
+        return $this->json($reservation->toArray());
+    }
     #[Route('/reservations', name: 'reservation_create', methods: ['POST'])]
     public function create(Request $request, VehicleRepository $vehicleRepository, CustomerRepository $customerRepository, ReservationService $reservationService): JsonResponse
     {
