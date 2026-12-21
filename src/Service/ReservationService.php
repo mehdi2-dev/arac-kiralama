@@ -5,13 +5,42 @@ namespace App\Service;
 use App\Repository\ReservationRepository;
 use App\Entity\Customer;
 use App\Entity\Vehicle;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Entity\Reservation;
+use App\Enum\ReservationStatus;
 
 class ReservationService
 {
-    public function __construct(
+    public function __construct( 
         private ReservationRepository $reservationRepository,
+        private PriceCalculator	$priceCalculator,
+        private EntityManagerInterface $entityManager,
     ) {}
+        public function create(Vehicle $vehicle, Customer $customer, \DateTimeImmutable $startAt, \DateTimeImmutable $endAt): Reservation
+    {
+        $this->checkDates ($startAt, $endAt);
+        $this->checkAge ($customer, $startAt);
+        $this->checkLicense($customer, $startAt);
+        $this->checkOverlap($vehicle, $startAt, $endAt);
 
+        $days = $this->priceCalculator->countDays($startAt, $endAt);
+        $discountRate = $this->priceCalculator->discountRate($days, 0);
+        $price = $this->priceCalculator->calculatePrice($vehicle->getDailyRate(), $days, $discountRate);
+
+        $reservation = new Reservation();
+        $reservation->setVehicle($vehicle);
+        $reservation->setCustomer($customer);
+        $reservation->setStartAt($startAt);
+        $reservation->setEndAt($endAt);
+        $reservation->setEstimatedPrice($price);
+        $reservation->setStatus(ReservationStatus::Pending);
+        $reservation->setCreatedAt(new \DateTimeImmutable());
+
+        $this->entityManager->persist($reservation);
+        $this->entityManager->flush();
+
+        return $reservation;
+    }
     private function checkAge(Customer $customer, \DateTimeImmutable $startAt): void
     {
         $minimumAgeDate = $customer->getBirthDate()->modify('+21 years');
@@ -36,13 +65,12 @@ class ReservationService
             throw new \DomainException('Bu Tarihlerde Bu Araç Müsait Değil');
         }
     }
-
     private function checkDates(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): void
     {
         if ($endAt <= $startAt) {
             throw new \DomainException('Rezervasyon Bitiş Tarihi Başlangıçtan Sonra Olmalı');
         }
-        
+
         if ($startAt < new \DateTimeImmutable()) {
             throw new \DomainException('Rezervasyon Başlangıcı Geçmiş Tarihli Olamaz');
         }
