@@ -12,19 +12,19 @@ use App\Enum\VehicleStatus;
 
 class ReservationService
 {
-    public function __construct( 
+    public function __construct(
         private ReservationRepository $reservationRepository,
-        private PriceCalculator	$priceCalculator,
+        private PriceCalculator    $priceCalculator,
         private EntityManagerInterface $entityManager,
     ) {}
-        public function create(Vehicle $vehicle, Customer $customer, \DateTimeImmutable $startAt, \DateTimeImmutable $endAt): Reservation
+    public function create(Vehicle $vehicle, Customer $customer, \DateTimeImmutable $startAt, \DateTimeImmutable $endAt): Reservation
     {
-        $this->checkDates ($startAt, $endAt);
+        $this->checkDates($startAt, $endAt);
         $this->checkVehicleStatus($vehicle);
-        $this->checkAge ($customer, $startAt);
+        $this->checkAge($customer, $startAt);
         $this->checkLicense($customer, $startAt);
         $this->checkOverlap($vehicle, $startAt, $endAt);
-       
+
 
         $days = $this->priceCalculator->countDays($startAt, $endAt);
         $discountRate = $this->priceCalculator->discountRate($days, 0);
@@ -69,9 +69,9 @@ class ReservationService
         }
     }
     private function checkDates(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): void
-    
+
     {
-        
+
         if ($endAt <= $startAt) {
             throw new \DomainException('Rezervasyon Bitiş Tarihi Başlangıçtan Sonra Olmalı');
         }
@@ -80,10 +80,31 @@ class ReservationService
             throw new \DomainException('Rezervasyon Başlangıcı Geçmiş Tarihli Olamaz');
         }
     }
-        private function checkVehicleStatus(Vehicle $vehicle): void
+    private function checkVehicleStatus(Vehicle $vehicle): void
     {
         if ($vehicle->getStatus() === VehicleStatus::Maintenance) {
             throw new \DomainException('Araç Bakımda');
         }
     }
+    public function cancel(Reservation $reservation): Reservation
+    {
+        if ($reservation->getStatus() !== ReservationStatus::Pending) {
+            throw new \DomainException('Yalnızca beklemedeki rezervasyonlar iptal edilebilir');
+        }
+
+        $secondsLeft = $reservation->getStartAt()->getTimestamp() - (new \DateTimeImmutable())->getTimestamp();
+
+        if ($secondsLeft > 24 * 3600) {
+            $fee = '0.00';
+        } else {
+            $fee = $reservation->getVehicle()->getDailyRate();
+        }
+
+        $reservation->setStatus(ReservationStatus::Cancelled);
+        $reservation->setCancellationFee($fee);
+        $this->entityManager->flush();
+
+        return $reservation;
+    }
+   
 }

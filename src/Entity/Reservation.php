@@ -141,6 +141,7 @@ class Reservation
             'estimatedPrice' => $this->estimatedPrice,
             'status' => $this->status->value,
             'createdAt' => $this->createdAt->format('Y-m-d H:i'),
+            'cancellationFee' => $this->cancellationFee
         ];
     }
 

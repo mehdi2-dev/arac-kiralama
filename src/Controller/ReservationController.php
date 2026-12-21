@@ -62,4 +62,18 @@ final class ReservationController extends AbstractController
         }
         return $this->json($reservation->toArray(), 201);
     }
+    #[Route('/reservations/{id}/cancel', name: 'reservation_cancel', methods: ['POST'])]
+    public function cancel(int $id, ReservationRepository $reservationRepository, ReservationService $reservationService): JsonResponse
+    {
+        $reservation = $reservationRepository->find($id);
+        if ($reservation === null) {
+            return $this->json(['error' => 'Rezervasyon bulunamadı'], 404);
+        }
+        try {
+            $reservationService->cancel($reservation);
+        } catch (\DomainException $e) {
+            return $this->json(['error' => $e->getMessage()], 422);
+        }
+        return $this->json($reservation->toArray());
+    }
 }
