@@ -6,7 +6,9 @@ namespace App\Service;
 class PriceCalculator
 {
     private const SECONDS_PER_DAY = 24 * 3600;
-    private const TOLERANCE_SECONDS = 2 * 3600;  
+    private const TOLERANCE_SECONDS = 2 * 3600;
+    private const KM_PER_DAY = 250;
+    private const FEE_PER_KM = '5.00';  
 
     public function countDays(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): int
     {
@@ -33,10 +35,28 @@ class PriceCalculator
         return 0;
     }
 
-        public function calculatePrice(string $dailyRate, int $days, int $discountRate): string
+    public function calculatePrice(string $dailyRate, int $days, int $discountRate): string
     {
         $subtotal = bcmul($dailyRate, (string) $days, 2);
         $discount = bcdiv(bcmul($subtotal, (string) $discountRate, 2), '100', 2);
         return bcsub($subtotal, $discount, 2);
+    }
+
+    public function lateDays(\DateTimeImmutable $plannedEnd, \DateTimeImmutable $returnedAt): int
+    {
+        if ($returnedAt->getTimestamp() - $plannedEnd->getTimestamp() <= self::TOLERANCE_SECONDS) {
+            return 0;
+        }
+
+        return $this->countDays($plannedEnd, $returnedAt);
+    }
+
+        public function mileageFee(int $startMileage, int $endMileage, int $totalDays): string
+    {
+        $driven = $endMileage - $startMileage;
+        $allowance = $totalDays * self::KM_PER_DAY;
+        $over = max(0, $driven - $allowance);
+
+        return bcmul((string) $over, self::FEE_PER_KM, 2);
     }
 }
