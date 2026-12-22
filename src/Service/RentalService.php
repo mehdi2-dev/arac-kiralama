@@ -73,7 +73,7 @@ class RentalService
         $lateDays = $this->priceCalculator->lateDays($reservation->getEndAt(), $now);
 
         $basePrice = $this->priceCalculator->calculatePrice($rental->getDailyRate(), $plannedDays, $rental->getDiscountRate());
-        $lateFee = $this->priceCalculator->calculatePrice($rental->getDailyRate(), $lateDays, 0);
+        $lateFee = $this->priceCalculator->lateFee($rental->getDailyRate(), $lateDays);
         $mileageFee = $this->priceCalculator->mileageFee($rental->getStartMileage(), $endMileage, $plannedDays + $lateDays);
         $totalPrice = bcadd(bcadd($basePrice, $lateFee, 2), $mileageFee, 2);
 

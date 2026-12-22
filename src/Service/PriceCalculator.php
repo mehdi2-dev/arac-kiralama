@@ -8,7 +8,8 @@ class PriceCalculator
     private const SECONDS_PER_DAY = 24 * 3600;
     private const TOLERANCE_SECONDS = 2 * 3600;
     private const KM_PER_DAY = 250;
-    private const FEE_PER_KM = '5.00';  
+    private const FEE_PER_KM = '5.00'; 
+    private const LATE_FEE_MULTIPLIER = '1.5'; 
 
     public function countDays(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): int
     {
@@ -58,5 +59,12 @@ class PriceCalculator
         $over = max(0, $driven - $allowance);
 
         return bcmul((string) $over, self::FEE_PER_KM, 2);
+    }
+
+        public function lateFee(string $dailyRate, int $lateDays): string
+    {
+        $normal = bcmul($dailyRate, (string) $lateDays, 2);
+
+        return bcmul($normal, self::LATE_FEE_MULTIPLIER, 2);
     }
 }
