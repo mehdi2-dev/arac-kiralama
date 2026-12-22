@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Reservation;
 use App\Enum\ReservationStatus;
 use App\Enum\VehicleStatus;
+use App\Repository\RentalRepository;
 
 class ReservationService
 {
@@ -16,6 +17,7 @@ class ReservationService
         private ReservationRepository $reservationRepository,
         private PriceCalculator    $priceCalculator,
         private EntityManagerInterface $entityManager,
+        private RentalRepository $rentalRepository,
     ) {}
     public function create(Vehicle $vehicle, Customer $customer, \DateTimeImmutable $startAt, \DateTimeImmutable $endAt): Reservation
     {
@@ -27,7 +29,7 @@ class ReservationService
 
 
         $days = $this->priceCalculator->countDays($startAt, $endAt);
-        $discountRate = $this->priceCalculator->discountRate($days, 0);
+        $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
         $price = $this->priceCalculator->calculatePrice($vehicle->getDailyRate(), $days, $discountRate);
 
         $reservation = new Reservation();

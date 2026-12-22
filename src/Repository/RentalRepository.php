@@ -5,6 +5,8 @@ namespace App\Repository;
 use App\Entity\Rental;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use App\Entity\Customer;
+use App\Enum\RentalStatus;
 
 /**
  * @extends ServiceEntityRepository<Rental>
@@ -16,28 +18,16 @@ class RentalRepository extends ServiceEntityRepository
         parent::__construct($registry, Rental::class);
     }
 
-//    /**
-//     * @return Rental[] Returns an array of Rental objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('r.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Rental
-//    {
-//        return $this->createQueryBuilder('r')
-//            ->andWhere('r.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        public function countCompletedByCustomer(Customer $customer): int
+    {
+        return $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->join('r.reservation', 'res')
+            ->andWhere('res.customer = :customer')
+            ->andWhere('r.status = :completed')
+            ->setParameter('customer', $customer)
+            ->setParameter('completed', RentalStatus::Completed)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

@@ -8,6 +8,7 @@ use App\Entity\Rental;
 use App\Enum\ReservationStatus;
 use App\Enum\RentalStatus;
 use App\Enum\VehicleStatus;
+use App\Repository\RentalRepository;
 
 class RentalService
 {
@@ -15,6 +16,7 @@ class RentalService
         private ReservationService $reservationService,
         private PriceCalculator $priceCalculator,
         private EntityManagerInterface $entityManager,
+        private RentalRepository $rentalRepository,
     ) {}
 
     public function start(Reservation $reservation): Rental
@@ -35,7 +37,7 @@ class RentalService
 
         $vehicle = $reservation->getVehicle();
         $days = $this->priceCalculator->countDays($reservation->getStartAt(), $reservation->getEndAt());
-        $discountRate = $this->priceCalculator->discountRate($days, 0);
+        $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
 
         $rental = new Rental();
         $rental->setReservation($reservation);
