@@ -11,7 +11,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Vehicle;
 use App\Enum\VehicleStatus;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException; 
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 
 final class VehicleController extends AbstractController
 {
@@ -98,13 +99,22 @@ final class VehicleController extends AbstractController
     #[Route('/vehicles/{id}', name: 'vehicle_delete', methods: ['DELETE'])]
     public function delete(int $id, VehicleRepository $vehicleRepository, EntityManagerInterface $entityManager): JsonResponse
     {
-
         $vehicle = $vehicleRepository->find($id);
         if ($vehicle === null) {
             return $this->json(['error' => 'Araç bulunamadı'], 404);
         }
-        $entityManager->remove($vehicle);
-        $entityManager->flush();
+        if ($vehicle->getStatus() === VehicleStatus::InUse) {
+            return $this->json(['error' => 'Aktif kiralaması olan araç silinemez'], 409);
+        }
+
+        try {
+            $entityManager->remove($vehicle);
+            $entityManager->flush();
+        } catch (ForeignKeyConstraintViolationException $e) {
+            return $this->json(['error' => 'Rezervasyon geçmişi olan araç silinemez'], 409);
+        }
+
         return $this->json(null, 204);
+        
     }
 }
