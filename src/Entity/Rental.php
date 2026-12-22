@@ -185,4 +185,24 @@ class Rental
 
         return $this;
     }
+
+    public function toArray(): array
+    {
+        return
+        [
+            'id' => $this->id,
+            'reservationId' => $this->getReservation()->getId(),
+            'startedAt' => $this->startedAt->format('Y-m-d H:i'),
+            'startMileage' => $this->startMileage,
+            'dailyRate' => $this->dailyRate,
+            'discountRate' => $this->discountRate,
+            'status' => $this->status->value,
+            'returnedAt' => $this->returnedAt?->format('Y-m-d H:i'),
+            'endMileage' => $this->endMileage,
+            'lateFee' => $this ->lateFee,
+            'mileageFee' => $this ->mileageFee,
+            'totalPrice' => $this ->totalPrice,
+        
+            ];
+    }
 }
