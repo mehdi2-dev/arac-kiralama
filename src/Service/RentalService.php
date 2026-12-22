@@ -53,4 +53,42 @@ class RentalService
 
         return $rental;
     }
+
+    public function finish(Rental $rental, int $endMileage): Rental
+    {
+        if ($rental->getStatus() !== RentalStatus::Active) {
+            throw new \DomainException('Yalnızca aktif kiralamalar iade edilebilir.');
+        }
+
+        if ($endMileage < $rental->getStartMileage()) {
+            throw new \DomainException('İade km\'si teslim km\'sinden küçük olamaz.');
+        }
+
+        $now = new \DateTimeImmutable();
+        $reservation = $rental->getReservation();
+
+        $plannedDays = $this->priceCalculator->countDays($reservation->getStartAt(), $reservation->getEndAt());
+        $lateDays = $this->priceCalculator->lateDays($reservation->getEndAt(), $now);
+
+        $basePrice = $this->priceCalculator->calculatePrice($rental->getDailyRate(), $plannedDays, $rental->getDiscountRate());
+        $lateFee = $this->priceCalculator->calculatePrice($rental->getDailyRate(), $lateDays, 0);
+        $mileageFee = $this->priceCalculator->mileageFee($rental->getStartMileage(), $endMileage, $plannedDays + $lateDays);
+        $totalPrice = bcadd(bcadd($basePrice, $lateFee, 2), $mileageFee, 2);
+
+        $rental->setReturnedAt($now);
+        $rental->setEndMileage($endMileage);
+        $rental->setLateFee($lateFee);
+        $rental->setMileageFee($mileageFee);
+        $rental->setTotalPrice($totalPrice);
+        $rental->setStatus(RentalStatus::Completed);
+
+        $vehicle = $reservation->getVehicle();
+        $vehicle->setMileage($endMileage);
+        $vehicle->setStatus(VehicleStatus::Available);
+
+        $this->entityManager->flush();
+
+        return $rental;
+        }
 }
+
