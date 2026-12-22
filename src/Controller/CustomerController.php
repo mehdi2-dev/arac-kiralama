@@ -11,10 +11,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Customer;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 
 final class CustomerController extends AbstractController
 {
-    
+
     #[Route('/customers', name: 'customer_list', methods: ['GET'])]
     public function list(CustomerRepository $customerRepository): JsonResponse
     {
@@ -105,10 +106,13 @@ final class CustomerController extends AbstractController
         if ($customer === null) {
             return $this->json(['error' => 'Müşteri bulunamadı'], 404);
         }
-        $entityManager->remove($customer);
-        $entityManager->flush();
+        try {
+            $entityManager->remove($customer);
+            $entityManager->flush();
+        } catch (ForeignKeyConstraintViolationException $e) {
+            return $this->json(['error' => 'Rezervasyon geçmişi olan müşteri silinemez'], 409);
+        }
+
         return $this->json(null, 204);
     }
 }
-
-
