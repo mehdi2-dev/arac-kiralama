@@ -12,6 +12,7 @@ use App\Entity\Customer;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
+use App\Repository\RentalRepository;
 
 final class CustomerController extends AbstractController
 {
@@ -114,5 +115,20 @@ final class CustomerController extends AbstractController
         }
 
         return $this->json(null, 204);
+    }
+
+    #[Route('/customers/{id}/rentals', name: 'customer_rentals', methods: ['GET'])]
+    public function rentals(int $id, CustomerRepository $customerRepository, RentalRepository $rentalRepository): JsonResponse
+    {
+        $customer = $customerRepository->find($id);
+        if ($customer === null) {
+            return $this->json(['error' => 'Müşteri bulunamadı'], 404);
+        }
+        $rentals = $rentalRepository->findByCustomer($customer);
+        $data = [];
+        foreach ($rentals as $rental) {
+            $data[] = $rental->toArray();
+        }
+        return $this->json($data);
     }
 }

@@ -43,4 +43,15 @@ class RentalRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function findByCustomer(Customer $customer): array
+    {
+        return $this->createQueryBuilder('r')
+            ->join('r.reservation', 'res')
+            ->andWhere('res.customer = :customer')
+            ->setParameter('customer', $customer)
+            ->orderBy('r.startedAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }
