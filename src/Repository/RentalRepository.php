@@ -7,6 +7,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Entity\Customer;
 use App\Enum\RentalStatus;
+use DateTimeImmutable;
 
 /**
  * @extends ServiceEntityRepository<Rental>
@@ -18,7 +19,7 @@ class RentalRepository extends ServiceEntityRepository
         parent::__construct($registry, Rental::class);
     }
 
-        public function countCompletedByCustomer(Customer $customer): int
+    public function countCompletedByCustomer(Customer $customer): int
     {
         return $this->createQueryBuilder('r')
             ->select('COUNT(r.id)')
@@ -29,5 +30,17 @@ class RentalRepository extends ServiceEntityRepository
             ->setParameter('completed', RentalStatus::Completed)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    public function findOverdue(\DateTimeImmutable $now): array
+    {
+        return $this->createQueryBuilder('r')
+            ->join('r.reservation', 'res')
+            ->andWhere('res.endAt < :now')
+            ->andWhere('r.status = :active')
+            ->setParameter('now', $now)
+            ->setParameter('active', RentalStatus::Active)
+            ->getQuery()
+            ->getResult();
     }
 }

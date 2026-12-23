@@ -23,13 +23,24 @@ class ReportController extends AbstractController
         return $this->json($data);
     }
 
-    #[Route('/reports/available-vehicles', name: 'available_vehicle', methods: ['GET'])]
+    #[Route('/reports/available-vehicles', name: 'available_vehicles', methods: ['GET'])]
     public function availableVehicles(VehicleRepository $vehicleRepository): JsonResponse
     {
         $vehicles = $vehicleRepository->findBy(['status' => VehicleStatus::Available]);
         $data = [];
         foreach ($vehicles as $vehicle) {
             $data[] = $vehicle->toArray();
+        }
+        return $this->json($data);
+    }
+
+    #[Route('/reports/overdue-rentals', name: 'overdue_rentals', methods: ['GET'])]
+    public function overdueRentals(RentalRepository $rentalRepository): JsonResponse
+    {
+        $rentals = $rentalRepository->findOverdue(new \DateTimeImmutable());
+        $data = [];
+        foreach ($rentals as $rental) {
+            $data[] = $rental->toArray();
         }
         return $this->json($data);
     }
