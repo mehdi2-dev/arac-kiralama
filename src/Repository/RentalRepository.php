@@ -54,4 +54,14 @@ class RentalRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function sumRevenue(): ?string
+    {
+        return $this->createQueryBuilder('r')
+            ->select('SUM(r.totalPrice)')
+            ->andWhere('r.status = :completed')
+            ->setParameter('completed', RentalStatus::Completed)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }
