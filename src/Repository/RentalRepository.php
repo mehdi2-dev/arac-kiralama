@@ -64,4 +64,16 @@ class RentalRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    public function findMostRented(): array
+    {
+        return $this->createQueryBuilder('r')
+            ->select('v.id, v.brand, v.model, v.plate, COUNT(r.id) AS rentalCount')
+            ->join('r.reservation', 'res')
+            ->join('res.vehicle', 'v')
+            ->groupBy('v.id')
+            ->orderBy('rentalCount', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }

@@ -48,7 +48,13 @@ class ReportController extends AbstractController
     #[Route('/reports/revenue', name: 'revenue', methods: ['GET'])]
     public function revenue(RentalRepository $rentalRepository): JsonResponse
     {
-        $total = $rentalRepository->SumRevenue() ?? '0.00';
+        $total = $rentalRepository->sumRevenue() ?? '0.00';
         return $this->json(['totalRevenue' => $total]);
+    }
+
+    #[Route('/reports/most-rented-vehicles', name: 'most_rented_vehicles', methods: ['GET'])]
+    public function mostRentedVehicles(RentalRepository $rentalRepository): JsonResponse
+    {
+        return $this->json($rentalRepository->findMostRented());
     }
 }
