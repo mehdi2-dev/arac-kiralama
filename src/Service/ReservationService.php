@@ -10,6 +10,7 @@ use App\Entity\Reservation;
 use App\Enum\ReservationStatus;
 use App\Enum\VehicleStatus;
 use App\Repository\RentalRepository;
+use App\Repository\VehicleRepository;
 
 class ReservationService
 {
@@ -18,6 +19,7 @@ class ReservationService
         private PriceCalculator    $priceCalculator,
         private EntityManagerInterface $entityManager,
         private RentalRepository $rentalRepository,
+        private VehicleRepository $vehicleRepository,
     ) {}
     public function create(Vehicle $vehicle, Customer $customer, \DateTimeImmutable $startAt, \DateTimeImmutable $endAt): Reservation
     {
@@ -108,5 +110,21 @@ class ReservationService
 
         return $reservation;
     }
-   
+
+    public function findAvailableVehicles(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): array
+    {
+        $this->checkDates($startAt, $endAt);
+
+        $available = [];
+        foreach ($this->vehicleRepository->findAll() as $vehicle) {
+            if ($vehicle->getStatus() === VehicleStatus::Maintenance) {
+                continue;
+            }
+            if ($this->reservationRepository->hasOverlap($vehicle, $startAt, $endAt)) {
+                continue;
+            }
+            $available[] = $vehicle;
+        }
+        return $available;
+    }
 }
