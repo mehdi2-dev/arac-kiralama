@@ -99,4 +99,55 @@ class PriceCalculatorTest extends TestCase
 
         $this->assertSame(20, $rate);
     }
+
+    public function testPriceWithDiscount(): void
+    {
+        $calculator = new PriceCalculator();
+
+        $price = $calculator->calculatePrice('1300.00', 10, 10);
+
+        $this->assertSame('11700.00', $price); 
+    }
+
+    public function testOneHourLateHasNoLateDay(): void
+    {
+        $calculator = new PriceCalculator();
+
+        $days = $calculator->lateDays(
+            new \DateTimeImmutable('2027-04-03 10:00'),
+            new \DateTimeImmutable('2027-04-03 11:00'),
+        );
+
+        $this->assertSame(0, $days);
+    }
+
+    public function testThreeHoursLateIsOneLateDay(): void
+    {
+        $calculator = new PriceCalculator();
+
+        $days = $calculator->lateDays(
+            new \DateTimeImmutable('2027-04-03 10:00'),
+            new \DateTimeImmutable('2027-04-03 13:00'),
+        );
+
+        $this->assertSame(1, $days);
+    }
+
+    public function testLateFeeIsOneHundredFiftyPercent(): void
+    {
+        $calculator = new PriceCalculator();
+
+        $price = $calculator->lateFee('1300.00', 1);
+
+        $this->assertSame('1950.00', $price);
+    }
+
+    public function testMileageOverLimitIsCharged(): void
+    {
+        $calculator = new PriceCalculator();
+
+        $price = $calculator->mileageFee(0, 3000, 10);
+
+        $this->assertSame('2500.00', $price);
+    }
 }
