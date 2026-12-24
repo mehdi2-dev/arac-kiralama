@@ -69,11 +69,14 @@ final class CustomerController extends AbstractController
     }
 
     #[Route('/customers/{id}', name: 'customer_update', methods: ['PUT'])]
-    public function update(int $id, Request $request, CustomerRepository $customerRepository, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
+    public function update(int $id, Request $request, CustomerRepository $customerRepository, EntityManagerInterface $entityManager, ValidatorInterface $validator, RentalRepository $rentalRepository): JsonResponse
     {
         $customer = $customerRepository->find($id);
         if ($customer === null) {
             return $this->json(['error' => 'Müşteri bulunamadı'], 404);
+        }
+        if ($rentalRepository->hasActiveRentalForCustomer($customer)) {
+            return $this->json(['error' => 'Aktif kiralaması olan müşteri güncellenemez'], 409);
         }
         $data = $request->toArray();
         $customer->setFullName($data['fullName'] ?? null);

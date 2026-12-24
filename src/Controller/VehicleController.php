@@ -75,6 +75,9 @@ final class VehicleController extends AbstractController
         if ($vehicle === null) {
             return $this->json(['error' => 'Araç bulunamadı'], 404);
         }
+        if ($vehicle->getStatus() === VehicleStatus::InUse) {
+            return $this->json(['error' => 'Aktif kiralaması olan araç güncellenemez'], 409);
+        }
         $data = $request->toArray();
         $vehicle->setBrand($data['brand'] ?? null);
         $vehicle->setModel($data['model'] ?? null);

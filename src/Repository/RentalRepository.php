@@ -76,4 +76,18 @@ class RentalRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function hasActiveRentalForCustomer(Customer $customer): bool
+    {
+        $count = $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->join('r.reservation', 'res')
+            ->andWhere('res.customer = :customer')
+            ->andWhere('r.status = :active')
+            ->setParameter('customer', $customer)
+            ->setParameter('active', RentalStatus::Active)
+            ->getQuery()
+            ->getSingleScalarResult();
+        return $count > 0;
+    }
 }
