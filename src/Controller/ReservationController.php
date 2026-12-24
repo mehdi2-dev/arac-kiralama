@@ -59,6 +59,8 @@ final class ReservationController extends AbstractController
             );
         } catch (\DomainException $e) {
             return $this->json(['error' => $e->getMessage()], 422);
+        } catch (\DateMalformedStringException $e) {
+            return $this->json(['error' => 'Geçersiz tarih formatı'], 422);
         }
         return $this->json($reservation->toArray(), 201);
     }

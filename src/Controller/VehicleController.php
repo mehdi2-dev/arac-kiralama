@@ -135,6 +135,8 @@ final class VehicleController extends AbstractController
             $vehicles = $reservationService->findAvailableVehicles(new \DateTimeImmutable($startAt), new \DateTimeImmutable($endAt));
         } catch (\DomainException $e) {
             return $this->json(['error' => $e->getMessage()], 422);
+        } catch (\DateMalformedStringException $e) {
+            return $this->json(['error' => 'Geçersiz tarih formatı'], 422);
         }
         $data = [];
         foreach ($vehicles as $vehicle) {

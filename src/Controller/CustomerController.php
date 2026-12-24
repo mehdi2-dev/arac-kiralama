@@ -48,8 +48,12 @@ final class CustomerController extends AbstractController
         $customer->setPhone($data['phone'] ?? null);
         $customer->setEmail($data['email'] ?? null);
         $customer->setLicenseNumber($data['licenseNumber'] ?? null);
-        $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
-        $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
+        try {
+            $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
+            $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
+        } catch (\DateMalformedStringException $e) {
+            return $this->json(['error' => 'Geçersiz tarih formatı'], 422);
+        }
         $errors = $validator->validate($customer);
         if (count($errors) > 0) {
             $messages = [];
@@ -84,8 +88,12 @@ final class CustomerController extends AbstractController
         $customer->setPhone($data['phone'] ?? null);
         $customer->setEmail($data['email'] ?? null);
         $customer->setLicenseNumber($data['licenseNumber'] ?? null);
-        $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
-        $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
+        try {
+            $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
+            $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
+        } catch (\DateMalformedStringException $e) {
+            return $this->json(['error' => 'Geçersiz tarih formatı'], 422);
+        }
         $errors = $validator->validate($customer);
         if (count($errors) > 0) {
             $messages = [];
