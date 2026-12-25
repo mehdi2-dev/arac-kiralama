@@ -36,6 +36,7 @@ php bin/phpunit --testdox
 
 - `tests/Service/PriceCalculatorTest.php`: 14 birim test
 - Kapsadığı konular: gün sayımı (tolerans sınırları), indirim oranları, toplam fiyat, gecikme günü, gecikme ücreti, km aşım ücreti
+- `docs/postman/arac-kiralama.postman_collection.json`: Postman koleksiyonu, 26 istek ve 16 durum kodu testi (başarılı durumlar, 404 ve 422 hata durumları). Postman'de **Import** ile açılır; veri değiştiren istekler Runner'da hariç tutulmalıdır.
 
 ## Mimari
 
@@ -132,7 +133,7 @@ php bin/phpunit --testdox
 
 ## Bilinen Eksikler
 
-- API için otomatik test yok, Postman ile test edildi (birim testler sadece `PriceCalculator` için).
+- API için PHPUnit testi yok; API davranışı Postman koleksiyonundaki testlerle doğrulandı.
 - Doğrulama (validator) mesajları İngilizce.
 - Kimlik doğrulama yok.
 - Rezervasyon çakışması 409 yerine 422 dönüyor (iş kuralı ihlali olarak ele alındı).
