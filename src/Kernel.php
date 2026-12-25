@@ -16,4 +16,10 @@ class Kernel extends BaseKernel
     {
         return ['prod', 'dev', 'test'];
     }
+
+        public function boot(): void
+    {
+        date_default_timezone_set('Europe/Istanbul');
+        parent::boot();
+    }
 }
