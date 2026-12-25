@@ -15,7 +15,6 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use App\Service\ReservationService;
 
-
 final class VehicleController extends AbstractController
 {
     #[Route('/vehicles', name: 'vehicle_list', methods: ['GET'])]

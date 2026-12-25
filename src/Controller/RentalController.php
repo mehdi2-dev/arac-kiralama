@@ -26,7 +26,7 @@ final class RentalController extends AbstractController
         }
         return $this->json($rental->toArray(), 201);
     }
-    
+
     #[Route('/rentals/{id}/return', name: 'rental_return', methods: ['POST'])]
     public function finish(int $id, Request $request, RentalRepository $rentalRepository, RentalService $rentalService): JsonResponse
     {

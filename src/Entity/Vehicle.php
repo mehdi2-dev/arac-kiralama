@@ -140,16 +140,15 @@ class Vehicle
 
     public function toArray(): array
     {
-        return 
-        ['id' => $this->id,
-        'brand' => $this->brand,
-        'model' => $this->model,
-        'plate' => $this->plate,
-        'modelYear' => $this->modelYear,
-        'mileage' => $this->mileage,
-        'dailyRate' => $this->dailyRate,
-        'status' => $this->status->value,
+        return [
+            'id' => $this->id,
+            'brand' => $this->brand,
+            'model' => $this->model,
+            'plate' => $this->plate,
+            'modelYear' => $this->modelYear,
+            'mileage' => $this->mileage,
+            'dailyRate' => $this->dailyRate,
+            'status' => $this->status->value,
         ];
     }
-
 }

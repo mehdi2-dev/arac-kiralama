@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Service;
 
 class PriceCalculator
@@ -8,8 +7,8 @@ class PriceCalculator
     private const SECONDS_PER_DAY = 24 * 3600;
     private const TOLERANCE_SECONDS = 2 * 3600;
     private const KM_PER_DAY = 250;
-    private const FEE_PER_KM = '5.00'; 
-    private const LATE_FEE_MULTIPLIER = '1.5'; 
+    private const FEE_PER_KM = '5.00';
+    private const LATE_FEE_MULTIPLIER = '1.5';
 
     public function countDays(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): int
     {

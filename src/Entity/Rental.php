@@ -202,7 +202,7 @@ class Rental
             'lateFee' => $this ->lateFee,
             'mileageFee' => $this ->mileageFee,
             'totalPrice' => $this ->totalPrice,
-        
+
             ];
     }
 }

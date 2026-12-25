@@ -39,7 +39,7 @@ class PriceCalculatorTest extends TestCase
 
         $this->assertSame(3, $days);
     }
-    
+
     public function testThreeHoursLateCountsAsExtraDay(): void
     {
         $calculator = new PriceCalculator();
@@ -106,7 +106,7 @@ class PriceCalculatorTest extends TestCase
 
         $price = $calculator->calculatePrice('1300.00', 10, 10);
 
-        $this->assertSame('11700.00', $price); 
+        $this->assertSame('11700.00', $price);
     }
 
     public function testOneHourLateHasNoLateDay(): void

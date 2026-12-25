@@ -19,7 +19,7 @@ class Customer
     #[Assert\NotBlank]
     #[Assert\Length(max: 50)]
     private ?string $fullName = null;
-    
+
     #[ORM\Column(length: 11, unique: true)]
     #[Assert\NotBlank]
     #[Assert\Regex(pattern: '/^\d{11}$/')]

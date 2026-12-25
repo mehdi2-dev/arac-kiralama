@@ -29,7 +29,6 @@ class ReservationService
         $this->checkLicense($customer, $startAt);
         $this->checkOverlap($vehicle, $startAt, $endAt);
 
-
         $days = $this->priceCalculator->countDays($startAt, $endAt);
         $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
         $price = $this->priceCalculator->calculatePrice($vehicle->getDailyRate(), $days, $discountRate);
