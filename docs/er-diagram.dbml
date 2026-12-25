@@ -1,0 +1,62 @@
+Table Customer {
+  id integer [pk, increment]
+  full_name varchar
+  national_id varchar [unique]
+  phone varchar
+  email varchar [unique]
+  license_number varchar [unique]
+  birth_date date
+  license_issue_date date
+}
+
+Table Vehicle {
+  id integer [pk, increment]
+  brand varchar
+  model varchar
+  plate varchar [unique]
+  model_year integer
+  mileage integer
+  daily_rate decimal
+  status varchar
+}
+
+Table Reservation {
+  id integer [pk, increment]
+  vehicle_id integer [ref : > Vehicle.id, not null]
+  customer_id integer [ref: > Customer.id, not null]
+  start_at timestamp
+  end_at timestamp
+  estimated_price decimal
+  status varchar [note: 'pending/converted/cancelled']
+  created_at timestamp
+  cancellation_fee decimal [null]
+
+}
+
+Table Rental {
+  id integer [pk, increment]
+  reservation_id integer [ref: - Reservation.id,unique, not null]
+  started_at timestamp
+  returned_at timestamp [null]
+  start_mileage integer
+  end_mileage integer [null]
+  daily_rate decimal
+  discount_rate integer
+  late_fee decimal [null]
+  mileage_fee decimal [null]
+  total_price decimal [null]
+  status varchar [note: 'active/completed']
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
