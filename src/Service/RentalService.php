@@ -31,6 +31,9 @@ class RentalService
             throw new \DomainException('Rezervasyon Tarihinden Önce Geldiniz');
         }
 
+        if ($now > $reservation->getEndAt()) {
+            throw new \DomainException('Yaptığınız Rezervasyonun Süresi Doldu');
+        }
         $customer = $reservation->getCustomer();
         $this->reservationService->checkAge($customer, $now);
         $this->reservationService->checkLicense($customer, $now);
