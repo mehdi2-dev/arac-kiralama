@@ -36,6 +36,9 @@ class RentalService
         $this->reservationService->checkLicense($customer, $now);
 
         $vehicle = $reservation->getVehicle();
+        if ($vehicle->getStatus() !== VehicleStatus::Available) {
+            throw new \DomainException('Araç şu anda müsait değil.');
+        }
         $days = $this->priceCalculator->countDays($reservation->getStartAt(), $reservation->getEndAt());
         $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
 
@@ -91,6 +94,5 @@ class RentalService
         $this->entityManager->flush();
 
         return $rental;
-        }
+    }
 }
-
