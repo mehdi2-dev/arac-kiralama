@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use App\Service\ReservationService;
+use App\Dto\CreateVehicleRequest;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 
 final class VehicleController extends AbstractController
 {
@@ -39,25 +41,16 @@ final class VehicleController extends AbstractController
     }
 
     #[Route('/vehicles', name: 'vehicle_create', methods: ['POST'])]
-    public function create(Request $request, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
+    public function create(#[MapRequestPayload] CreateVehicleRequest $dto, EntityManagerInterface $entityManager): JsonResponse
     {
-        $data = $request->toArray();
         $vehicle = new Vehicle();
-        $vehicle->setBrand($data['brand'] ?? null);
-        $vehicle->setModel($data['model'] ?? null);
-        $vehicle->setPlate($data['plate'] ?? null);
-        $vehicle->setModelYear($data['modelYear'] ?? null);
-        $vehicle->setMileage($data['mileage'] ?? null);
-        $vehicle->setDailyRate($data['dailyRate'] ?? null);
+        $vehicle->setBrand($dto->brand);
+        $vehicle->setModel($dto->model);
+        $vehicle->setPlate($dto->plate);
+        $vehicle->setModelYear($dto->modelYear);
+        $vehicle->setMileage($dto->mileage);
+        $vehicle->setDailyRate($dto->dailyRate);
         $vehicle->setStatus(VehicleStatus::Available);
-        $errors = $validator->validate($vehicle);
-        if (count($errors) > 0) {
-            $messages = [];
-            foreach ($errors as $error) {
-                $messages[$error->getPropertyPath()] = $error->getMessage();
-            }
-            return $this->json(['errors' => $messages], 422);
-        }
         $entityManager->persist($vehicle);
         try {
             $entityManager->flush();
