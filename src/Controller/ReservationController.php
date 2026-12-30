@@ -5,11 +5,12 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use App\Repository\VehicleRepository;
 use App\Repository\CustomerRepository;
 use App\Repository\ReservationRepository;
 use App\Service\ReservationService;
+use App\Dto\CreateReservationRequest;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 
 final class ReservationController extends AbstractController
 {
@@ -34,33 +35,26 @@ final class ReservationController extends AbstractController
         return $this->json($reservation->toArray());
     }
     #[Route('/reservations', name: 'reservation_create', methods: ['POST'])]
-    public function create(Request $request, VehicleRepository $vehicleRepository, CustomerRepository $customerRepository, ReservationService $reservationService): JsonResponse
+    public function create(#[MapRequestPayload] CreateReservationRequest $dto, VehicleRepository $vehicleRepository, CustomerRepository $customerRepository, ReservationService $reservationService): JsonResponse
     {
-        $data = $request->toArray();
-
-        $vehicle = $vehicleRepository->find($data['vehicleId'] ?? 0);
+        $vehicle = $vehicleRepository->find($dto->vehicleId);
         if ($vehicle === null) {
             return $this->json(['error' => 'Araç bulunamadı'], 404);
         }
 
-        $customer = $customerRepository->find($data['customerId'] ?? 0);
+        $customer = $customerRepository->find($dto->customerId);
         if ($customer === null) {
             return $this->json(['error' => 'Müşteri bulunamadı'], 404);
-        }
-        if (!isset($data['startAt'], $data['endAt'])) {
-            return $this->json(['error' => 'Başlangıç ve bitiş tarihi zorunludur'], 422);
         }
         try {
             $reservation = $reservationService->create(
                 $vehicle,
                 $customer,
-                new \DateTimeImmutable($data['startAt']),
-                new \DateTimeImmutable($data['endAt']),
+                new \DateTimeImmutable($dto->startAt),
+                new \DateTimeImmutable($dto->endAt),
             );
         } catch (\DomainException $e) {
             return $this->json(['error' => $e->getMessage()], 422);
-        } catch (\DateMalformedStringException $e) {
-            return $this->json(['error' => 'Geçersiz tarih formatı'], 422);
         }
         return $this->json($reservation->toArray(), 201);
     }
