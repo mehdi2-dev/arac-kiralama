@@ -345,7 +345,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Mehmet Demir\",\n  \"nationalId\": \"12345678901\",\n  \"email\": \"mehmet@example.com\",\n  \"phone\": \"05551112233\",\n  \"birthDate\": \"1995-05-10\",\n  \"licenseNumber\": \"ABC123456\",\n  \"licenseIssueDate\": \"2015-06-01\"\n}",
+              "raw": "{\n  \"fullName\": \"Mehmet Demir\",\n  \"nationalId\": \"12345678950\",\n  \"email\": \"mehmet@example.com\",\n  \"phone\": \"05551112233\",\n  \"birthDate\": \"1995-05-10\",\n  \"licenseNumber\": \"ABC123456\",\n  \"licenseIssueDate\": \"2015-06-01\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -376,7 +376,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Mehmet Demir\",\n  \"nationalId\": \"12345678901\",\n  \"email\": \"mehmet@example.com\",\n  \"phone\": \"05551112233\",\n  \"birthDate\": \"1995-05-10\",\n  \"licenseNumber\": \"ABC123456\",\n  \"licenseIssueDate\": \"2015-06-01\"\n}",
+              "raw": "{\n  \"fullName\": \"Mehmet Demir\",\n  \"nationalId\": \"12345678950\",\n  \"email\": \"mehmet@example.com\",\n  \"phone\": \"05551112233\",\n  \"birthDate\": \"1995-05-10\",\n  \"licenseNumber\": \"ABC123456\",\n  \"licenseIssueDate\": \"2015-06-01\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -524,7 +524,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"vehicleId\": 1,\n  \"customerId\": 1,\n  \"startAt\": \"2027-03-01 10:00\",\n  \"endAt\": \"2027-03-05 10:00\"\n}",
+              "raw": "{\"vehicleId\":11,\"customerId\":1,\"startAt\":\"2026-12-29 14:00\",\"endAt\":\"2026-12-29 18:00\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -612,13 +612,13 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/reservations/2/start",
+              "raw": "{{baseUrl}}/reservations/27/start",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "reservations",
-                "2",
+                "27",
                 "start"
               ]
             }
@@ -637,7 +637,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"endMileage\": 48000\n}",
+              "raw": "{\n    \"endMileage\": 16000\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -645,20 +645,30 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/rentals/2/return",
+              "raw": "{{baseUrl}}/rentals/21/return",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "rentals",
-                "2",
+                "21",
                 "return"
               ]
             }
           },
           "response": []
         }
-      ]
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
       "name": "Raporlar",
@@ -823,12 +833,69 @@
     {
       "name": "Elle Çalıştır",
       "item": []
+    },
+    {
+      "name": "Kimlik",
+      "item": [
+        {
+          "name": "Giriş",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"personel@arackiralama.com\", \"password\": \"SIFRENIZ\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ]
 }
