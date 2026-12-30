@@ -36,7 +36,7 @@ class ReservationService
 
             $days = $this->priceCalculator->countDays($startAt, $endAt);
             $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
-            
+
             $price = $this->priceCalculator->calculatePrice($vehicle->getDailyRate(), $days, $discountRate);
             $reservation = new Reservation();
             $reservation->setVehicle($vehicle);
@@ -81,15 +81,17 @@ class ReservationService
         }
     }
     private function checkDates(\DateTimeImmutable $startAt, \DateTimeImmutable $endAt): void
-
     {
-
         if ($endAt <= $startAt) {
             throw new \DomainException('Rezervasyon Bitiş Tarihi Başlangıçtan Sonra Olmalı');
         }
 
         if ($startAt < new \DateTimeImmutable()) {
             throw new \DomainException('Rezervasyon Başlangıcı Geçmiş Tarihli Olamaz');
+        }
+
+        if ($endAt > $startAt->modify('+90 days')) {
+            throw new \DomainException('Rezervasyon En Fazla 90 Gün Yapılabilir');
         }
     }
     private function checkVehicleStatus(Vehicle $vehicle): void
