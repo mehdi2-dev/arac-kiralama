@@ -85,6 +85,10 @@ class Vehicle
 
     public function setPlate(?string $plate): static
     {
+        if ($plate !== null) {
+            $plate = strtoupper(str_replace(' ', '', $plate));
+            $plate = preg_replace('/^(\d{2})([A-Z]{1,3})(\d{2,4})$/', '$1 $2 $3', $plate);
+        }
         $this->plate = $plate;
 
         return $this;

@@ -7,7 +7,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class CreateCustomerRequest
 {
     public function __construct(
-        #[Assert\NotBlank]
+        #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 50)]
         public readonly ?string $fullName = null,
 
@@ -24,7 +24,7 @@ final class CreateCustomerRequest
         #[Assert\Length(max: 255)]
         public readonly ?string $email = null,
 
-        #[Assert\NotBlank]
+        #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 20)]
         public readonly ?string $licenseNumber = null,
 

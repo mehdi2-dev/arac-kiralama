@@ -100,7 +100,11 @@ class Customer
 
     public function setEmail(?string $email): static
     {
-        $this->email = $email;
+        if ($email !== null) {
+            $this->email = strtolower(trim($email));
+        } else {
+            $this->email = null;
+        }
 
         return $this;
     }

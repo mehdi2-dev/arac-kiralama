@@ -7,16 +7,17 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class UpdateVehicleRequest
 {
     public function __construct(
-        #[Assert\NotBlank]
+        #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 255)]
         public readonly ?string $brand = null,
 
-        #[Assert\NotBlank]
+        #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 20)]
         public readonly ?string $model = null,
 
-        #[Assert\NotBlank]
+        #[Assert\NotBlank(normalizer: 'trim')]
         #[Assert\Length(max: 20)]
+        #[Assert\Regex(pattern: '/^(0[1-9]|[1-7][0-9]|8[01]) ?[A-Z]{1,3} ?\d{2,4}$/i', message: 'Geçersiz plaka. Örnek: 34 ABC 123')]
         public readonly ?string $plate = null,
 
         #[Assert\NotBlank]
