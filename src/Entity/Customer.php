@@ -176,4 +176,25 @@ class Customer
                 ->addViolation();
         }
     }
+
+        #[Assert\Callback]
+    public function validateNationalId(ExecutionContextInterface $context): void
+    {
+        if ($this->nationalId === null || !preg_match('/^\d{11}$/', $this->nationalId)) {
+            return;
+        }
+
+        $d = array_map('intval', str_split($this->nationalId));
+
+        $odd = $d[0] + $d[2] + $d[4] + $d[6] + $d[8];
+        $even = $d[1] + $d[3] + $d[5] + $d[7];
+        $tenth = (($odd * 7 - $even) % 10 + 10) % 10;
+        $eleventh = array_sum(array_slice($d, 0, 10)) % 10;
+
+        if ($d[0] === 0 || $d[9] !== $tenth || $d[10] !== $eleventh) {
+            $context->buildViolation('Geçersiz TC kimlik numarası.')
+                ->atPath('nationalId')
+                ->addViolation();
+        }
+    }
 }
