@@ -9,6 +9,7 @@ use App\Enum\ReservationStatus;
 use App\Enum\RentalStatus;
 use App\Enum\VehicleStatus;
 use App\Repository\RentalRepository;
+use Doctrine\DBAL\LockMode;
 
 class RentalService
 {
@@ -18,49 +19,63 @@ class RentalService
         private EntityManagerInterface $entityManager,
         private RentalRepository $rentalRepository,
     ) {}
-
     public function start(Reservation $reservation): Rental
     {
-        if ($reservation->getStatus() !== ReservationStatus::Pending) {
-            throw new \DomainException('Yalnızca beklemedeki rezervasyonlar teslim edilebilir.');
+        $this->entityManager->beginTransaction();
+        try {
+            $this->entityManager->refresh($reservation, LockMode::PESSIMISTIC_WRITE);
+            $this->entityManager->refresh($reservation->getVehicle(), LockMode::PESSIMISTIC_WRITE);
+
+            if ($reservation->getStatus() !== ReservationStatus::Pending) {
+                throw new \DomainException('Yalnızca beklemedeki rezervasyonlar teslim edilebilir.');
+            }
+
+            $now = new \DateTimeImmutable();
+
+            if ($now < $reservation->getStartAt()) {
+                throw new \DomainException('Rezervasyon Tarihinden Önce Geldiniz');
+            }
+
+            if ($now > $reservation->getEndAt()) {
+                throw new \DomainException('Yaptığınız Rezervasyonun Süresi Doldu');
+            }
+
+            $customer = $reservation->getCustomer();
+            $this->reservationService->checkAge($customer, $now);
+            $this->reservationService->checkLicense($customer, $now);
+
+            $vehicle = $reservation->getVehicle();
+            if ($vehicle->getStatus() !== VehicleStatus::Available) {
+                throw new \DomainException('Araç şu anda müsait değil.');
+            }
+
+            $days = $this->priceCalculator->countDays($reservation->getStartAt(), $reservation->getEndAt());
+            $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
+
+            $rental = new Rental();
+            $rental->setReservation($reservation);
+            $rental->setStartedAt($now);
+            $rental->setStartMileage($vehicle->getMileage());
+            $rental->setDailyRate($vehicle->getDailyRate());
+            $rental->setDiscountRate($discountRate);
+            $rental->setStatus(RentalStatus::Active);
+
+            $reservation->setStatus(ReservationStatus::Converted);
+            $vehicle->setStatus(VehicleStatus::InUse);
+
+            $this->entityManager->persist($rental);
+            $this->entityManager->flush();
+
+            $this->entityManager->commit();
+        } catch (\Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
         }
-
-        $now = new \DateTimeImmutable();
-
-        if ($now < $reservation->getStartAt()) {
-            throw new \DomainException('Rezervasyon Tarihinden Önce Geldiniz');
-        }
-
-        if ($now > $reservation->getEndAt()) {
-            throw new \DomainException('Yaptığınız Rezervasyonun Süresi Doldu');
-        }
-        $customer = $reservation->getCustomer();
-        $this->reservationService->checkAge($customer, $now);
-        $this->reservationService->checkLicense($customer, $now);
-
-        $vehicle = $reservation->getVehicle();
-        if ($vehicle->getStatus() !== VehicleStatus::Available) {
-            throw new \DomainException('Araç şu anda müsait değil.');
-        }
-        $days = $this->priceCalculator->countDays($reservation->getStartAt(), $reservation->getEndAt());
-        $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
-
-        $rental = new Rental();
-        $rental->setReservation($reservation);
-        $rental->setStartedAt($now);
-        $rental->setStartMileage($vehicle->getMileage());
-        $rental->setDailyRate($vehicle->getDailyRate());
-        $rental->setDiscountRate($discountRate);
-        $rental->setStatus(RentalStatus::Active);
-
-        $reservation->setStatus(ReservationStatus::Converted);
-        $vehicle->setStatus(VehicleStatus::InUse);
-
-        $this->entityManager->persist($rental);
-        $this->entityManager->flush();
 
         return $rental;
     }
+
+
 
     public function finish(Rental $rental, int $endMileage): Rental
     {
