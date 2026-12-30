@@ -13,6 +13,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use App\Repository\RentalRepository;
+use App\Dto\CreateCustomerRequest;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 
 final class CustomerController extends AbstractController
 {
@@ -39,21 +41,16 @@ final class CustomerController extends AbstractController
     }
 
     #[Route('/customers', name: 'customer_create', methods: ['POST'])]
-    public function create(Request $request, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
+    public function create(#[MapRequestPayload] CreateCustomerRequest $dto, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
     {
-        $data = $request->toArray();
         $customer = new Customer();
-        $customer->setFullName($data['fullName'] ?? null);
-        $customer->setNationalId($data['nationalId'] ?? null);
-        $customer->setPhone($data['phone'] ?? null);
-        $customer->setEmail($data['email'] ?? null);
-        $customer->setLicenseNumber($data['licenseNumber'] ?? null);
-        try {
-            $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
-            $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
-        } catch (\DateMalformedStringException $e) {
-            return $this->json(['error' => 'Geçersiz tarih formatı'], 422);
-        }
+        $customer->setFullName($dto->fullName);
+        $customer->setNationalId($dto->nationalId);
+        $customer->setPhone($dto->phone);
+        $customer->setEmail($dto->email);
+        $customer->setLicenseNumber($dto->licenseNumber);
+        $customer->setBirthDate(new \DateTimeImmutable($dto->birthDate));
+        $customer->setLicenseIssueDate(new \DateTimeImmutable($dto->licenseIssueDate));
         $errors = $validator->validate($customer);
         if (count($errors) > 0) {
             $messages = [];
