@@ -9,6 +9,7 @@ use App\Enum\VehicleStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\ReservationRepository;
 
 class ReportController extends AbstractController
 {
@@ -24,11 +25,15 @@ class ReportController extends AbstractController
     }
 
     #[Route('/reports/available-vehicles', name: 'available_vehicles', methods: ['GET'])]
-    public function availableVehicles(VehicleRepository $vehicleRepository): JsonResponse
+    public function availableVehicles(VehicleRepository $vehicleRepository, ReservationRepository $reservationRepository): JsonResponse
     {
+        $now = new \DateTimeImmutable();
         $vehicles = $vehicleRepository->findBy(['status' => VehicleStatus::Available]);
         $data = [];
         foreach ($vehicles as $vehicle) {
+            if ($reservationRepository->hasOverlap($vehicle, $now, $now)) {
+                continue;
+            }
             $data[] = $vehicle->toArray();
         }
         return $this->json($data);
