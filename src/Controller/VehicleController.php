@@ -70,6 +70,9 @@ final class VehicleController extends AbstractController
         if ($vehicle->getStatus() === VehicleStatus::InUse) {
             return $this->json(['error' => 'Aktif kiralaması olan araç güncellenemez'], 409);
         }
+                if ($dto->mileage < $vehicle->getMileage()) {
+            return $this->json(['error' => 'Km mevcut değerden küçük olamaz'], 422);
+        }
         $vehicle->setBrand($dto->brand);
         $vehicle->setModel($dto->model);
         $vehicle->setPlate($dto->plate);
