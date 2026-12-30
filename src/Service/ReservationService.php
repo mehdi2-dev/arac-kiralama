@@ -11,6 +11,7 @@ use App\Enum\ReservationStatus;
 use App\Enum\VehicleStatus;
 use App\Repository\RentalRepository;
 use App\Repository\VehicleRepository;
+use Doctrine\DBAL\LockMode;
 
 class ReservationService
 {
@@ -27,23 +28,31 @@ class ReservationService
         $this->checkVehicleStatus($vehicle);
         $this->checkAge($customer, $startAt);
         $this->checkLicense($customer, $startAt);
-        $this->checkOverlap($vehicle, $startAt, $endAt);
 
-        $days = $this->priceCalculator->countDays($startAt, $endAt);
-        $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
-        $price = $this->priceCalculator->calculatePrice($vehicle->getDailyRate(), $days, $discountRate);
+        $this->entityManager->beginTransaction();
+        try {
+            $this->entityManager->lock($vehicle, LockMode::PESSIMISTIC_WRITE);
+            $this->checkOverlap($vehicle, $startAt, $endAt);
 
-        $reservation = new Reservation();
-        $reservation->setVehicle($vehicle);
-        $reservation->setCustomer($customer);
-        $reservation->setStartAt($startAt);
-        $reservation->setEndAt($endAt);
-        $reservation->setEstimatedPrice($price);
-        $reservation->setStatus(ReservationStatus::Pending);
-        $reservation->setCreatedAt(new \DateTimeImmutable());
-
-        $this->entityManager->persist($reservation);
-        $this->entityManager->flush();
+            $days = $this->priceCalculator->countDays($startAt, $endAt);
+            $discountRate = $this->priceCalculator->discountRate($days, $this->rentalRepository->countCompletedByCustomer($customer));
+            
+            $price = $this->priceCalculator->calculatePrice($vehicle->getDailyRate(), $days, $discountRate);
+            $reservation = new Reservation();
+            $reservation->setVehicle($vehicle);
+            $reservation->setCustomer($customer);
+            $reservation->setStartAt($startAt);
+            $reservation->setEndAt($endAt);
+            $reservation->setEstimatedPrice($price);
+            $reservation->setStatus(ReservationStatus::Pending);
+            $reservation->setCreatedAt(new \DateTimeImmutable());
+            $this->entityManager->persist($reservation);
+            $this->entityManager->flush();
+            $this->entityManager->commit();
+        } catch (\Throwable $e) {
+            $this->entityManager->rollback();
+            throw $e;
+        }
 
         return $reservation;
     }
