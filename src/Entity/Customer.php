@@ -6,6 +6,7 @@ use App\Repository\CustomerRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: CustomerRepository::class)]
 class Customer
@@ -158,5 +159,21 @@ class Customer
                 'birthDate' => $this->birthDate->format('Y-m-d'),
                 'licenseIssueDate' => $this->licenseIssueDate->format('Y-m-d'),
             ];
+    }
+
+    #[Assert\Callback]
+    public function validateLicenseAge(ExecutionContextInterface $context): void
+    {
+        if ($this->birthDate === null || $this->licenseIssueDate === null) {
+            return;
+        }
+
+        $minimumDate = $this->birthDate->modify('+18 years');
+
+        if ($this->licenseIssueDate < $minimumDate) {
+            $context->buildViolation('Ehliyet en erken 18 yaşında alınabilir.')
+                ->atPath('licenseIssueDate')
+                ->addViolation();
+        }
     }
 }
