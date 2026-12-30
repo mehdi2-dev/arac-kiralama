@@ -6,7 +6,6 @@ use App\Repository\CustomerRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Customer;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -15,6 +14,7 @@ use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use App\Repository\RentalRepository;
 use App\Dto\CreateCustomerRequest;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use App\Dto\UpdateCustomerRequest;
 
 final class CustomerController extends AbstractController
 {
@@ -70,7 +70,7 @@ final class CustomerController extends AbstractController
     }
 
     #[Route('/customers/{id}', name: 'customer_update', methods: ['PUT'])]
-    public function update(int $id, Request $request, CustomerRepository $customerRepository, EntityManagerInterface $entityManager, ValidatorInterface $validator, RentalRepository $rentalRepository): JsonResponse
+    public function update(int $id, #[MapRequestPayload] UpdateCustomerRequest $dto, CustomerRepository $customerRepository, EntityManagerInterface $entityManager, ValidatorInterface $validator, RentalRepository $rentalRepository): JsonResponse
     {
         $customer = $customerRepository->find($id);
         if ($customer === null) {
@@ -79,18 +79,13 @@ final class CustomerController extends AbstractController
         if ($rentalRepository->hasActiveRentalForCustomer($customer)) {
             return $this->json(['error' => 'Aktif kiralaması olan müşteri güncellenemez'], 409);
         }
-        $data = $request->toArray();
-        $customer->setFullName($data['fullName'] ?? null);
-        $customer->setNationalId($data['nationalId'] ?? null);
-        $customer->setPhone($data['phone'] ?? null);
-        $customer->setEmail($data['email'] ?? null);
-        $customer->setLicenseNumber($data['licenseNumber'] ?? null);
-        try {
-            $customer->setBirthDate(isset($data['birthDate']) ? new \DateTimeImmutable($data['birthDate']) : null);
-            $customer->setLicenseIssueDate(isset($data['licenseIssueDate']) ? new \DateTimeImmutable($data['licenseIssueDate']) : null);
-        } catch (\DateMalformedStringException $e) {
-            return $this->json(['error' => 'Geçersiz tarih formatı'], 422);
-        }
+        $customer->setFullName($dto->fullName);
+        $customer->setNationalId($dto->nationalId);
+        $customer->setPhone($dto->phone);
+        $customer->setEmail($dto->email);
+        $customer->setLicenseNumber($dto->licenseNumber);
+        $customer->setBirthDate(new \DateTimeImmutable($dto->birthDate));
+        $customer->setLicenseIssueDate(new \DateTimeImmutable($dto->licenseIssueDate));
         $errors = $validator->validate($customer);
         if (count($errors) > 0) {
             $messages = [];

@@ -10,11 +10,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\Vehicle;
 use App\Enum\VehicleStatus;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use App\Service\ReservationService;
 use App\Dto\CreateVehicleRequest;
+use App\Dto\UpdateVehicleRequest;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 
 final class VehicleController extends AbstractController
@@ -61,7 +61,7 @@ final class VehicleController extends AbstractController
     }
 
     #[Route('/vehicles/{id}', name: 'vehicle_update', methods: ['PUT'], requirements: ['id' => '\d+'])]
-    public function update(int $id, Request $request, VehicleRepository $vehicleRepository, EntityManagerInterface $entityManager, ValidatorInterface $validator): JsonResponse
+    public function update(int $id, #[MapRequestPayload] UpdateVehicleRequest $dto, VehicleRepository $vehicleRepository, EntityManagerInterface $entityManager): JsonResponse
     {
         $vehicle = $vehicleRepository->find($id);
         if ($vehicle === null) {
@@ -70,21 +70,12 @@ final class VehicleController extends AbstractController
         if ($vehicle->getStatus() === VehicleStatus::InUse) {
             return $this->json(['error' => 'Aktif kiralaması olan araç güncellenemez'], 409);
         }
-        $data = $request->toArray();
-        $vehicle->setBrand($data['brand'] ?? null);
-        $vehicle->setModel($data['model'] ?? null);
-        $vehicle->setPlate($data['plate'] ?? null);
-        $vehicle->setModelYear($data['modelYear'] ?? null);
-        $vehicle->setMileage($data['mileage'] ?? null);
-        $vehicle->setDailyRate($data['dailyRate'] ?? null);
-        $errors = $validator->validate($vehicle);
-        if (count($errors) > 0) {
-            $messages = [];
-            foreach ($errors as $error) {
-                $messages[$error->getPropertyPath()] = $error->getMessage();
-            }
-            return $this->json(['errors' => $messages], 422);
-        }
+        $vehicle->setBrand($dto->brand);
+        $vehicle->setModel($dto->model);
+        $vehicle->setPlate($dto->plate);
+        $vehicle->setModelYear($dto->modelYear);
+        $vehicle->setMileage($dto->mileage);
+        $vehicle->setDailyRate($dto->dailyRate);
         try {
             $entityManager->flush();
         } catch (UniqueConstraintViolationException $e) {
