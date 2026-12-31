@@ -38,6 +38,8 @@ const statusClasses = {
             <th class="px-6 py-3">Km</th>
             <th class="px-6 py-3">Günlük</th>
             <th class="px-6 py-3">Durum</th>
+            <th class="px-6 py-3"></th>
+
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200 text-sm">
@@ -52,6 +54,11 @@ const statusClasses = {
                 class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset">
                 {{ statusLabels[vehicle.status] }}
               </span>
+            </td>
+            <td class="px-6 py-4 text-right">
+                <NuxtLink :to="`/vehicles/${vehicle.id}`" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+                Düzenle
+              </NuxtLink>
             </td>
           </tr>
         </tbody>
