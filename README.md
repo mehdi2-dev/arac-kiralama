@@ -182,8 +182,6 @@ Tüm hata cevapları JSON'dur.
 ## Bilinen Eksikler
 
 - API davranışı için PHPUnit testi yok; Postman koleksiyonu ve elle yapılan testlerle doğrulandı.
-- Doğrulama mesajlarının bir kısmı İngilizce.
-- Hata cevabı iki biçimde: DTO hataları `{"error": "..."}`, entity hataları `{"errors": {"alan": "..."}}`.
 - Rezervasyon çakışması 409 yerine 422 dönüyor (iş kuralı ihlali olarak ele alındı).
 - Gecikmiş (iade edilmemiş) bir aracın, orijinal bitiş tarihinden sonrası için yeni rezervasyon alınabilir; teslimde engellenir.
 - Liste isteklerinde sayfalama yok.
