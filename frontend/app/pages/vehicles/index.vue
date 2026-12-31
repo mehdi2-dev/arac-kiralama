@@ -19,8 +19,13 @@ const statusClasses = {
 
 <template>
   <div class="p-8">
-    <h1 class="text-2xl font-semibold text-gray-900 mb-6">Araçlar</h1>
-
+    <div class="mb-6 flex items-center justify-between">
+      <h1 class="text-2xl font-semibold text-gray-900">Araçlar</h1>
+      <NuxtLink to="/vehicles/new"
+        class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
+        + Yeni araç
+      </NuxtLink>
+    </div>
     <p v-if="status === 'pending'" class="text-gray-500">Yükleniyor…</p>
 
     <div v-else class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">

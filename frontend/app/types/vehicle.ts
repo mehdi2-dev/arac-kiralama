@@ -10,3 +10,12 @@ export interface Vehicle {
   dailyRate: string
   status: VehicleStatus
 }
+
+export interface VehicleInput {
+  brand: string
+  model: string
+  plate: string
+  modelYear: number | null
+  mileage: number | null
+  dailyRate: string
+}
