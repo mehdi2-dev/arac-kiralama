@@ -23,12 +23,30 @@ async function save(data: VehicleInput) {
     }
   }
 }
+
+async function remove() {
+  if (!confirm('Bu aracı silmek istediğine emin misin?')) {
+    return
+  }
+  generalError.value = ''
+  try {
+    await api(`/vehicles/${route.params.id}`, { method: 'DELETE' })
+    await navigateTo('/vehicles')
+  } catch (e: any) {
+    generalError.value = e.data?.error ?? 'Beklenmeyen bir hata oluştu.'
+  }
+}
 </script>
 
 <template>
   <div class="p-8">
-    <h1 class="mb-6 text-2xl font-semibold text-gray-900">Aracı düzenle</h1>
-
+    <div class="mb-6 flex max-w-xl items-center justify-between">
+      <h1 class="text-2xl font-semibold text-gray-900">Aracı düzenle</h1>
+      <button @click="remove"
+        class="rounded-lg border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-700 shadow-sm hover:bg-red-50">
+        Sil
+      </button>
+    </div>
     <p v-if="generalError" class="mb-4 max-w-xl rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
       {{ generalError }}
     </p>
