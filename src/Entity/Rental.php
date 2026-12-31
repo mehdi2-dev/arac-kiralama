@@ -192,6 +192,7 @@ class Rental
         [
             'id' => $this->id,
             'reservationId' => $this->getReservation()->getId(),
+            'vehiclePlate' => $this->getReservation()->getVehicle()->getPlate(),
             'startedAt' => $this->startedAt->format('Y-m-d H:i'),
             'startMileage' => $this->startMileage,
             'dailyRate' => $this->dailyRate,
@@ -199,9 +200,9 @@ class Rental
             'status' => $this->status->value,
             'returnedAt' => $this->returnedAt?->format('Y-m-d H:i'),
             'endMileage' => $this->endMileage,
-            'lateFee' => $this ->lateFee,
-            'mileageFee' => $this ->mileageFee,
-            'totalPrice' => $this ->totalPrice,
+            'lateFee' => $this->lateFee,
+            'mileageFee' => $this->mileageFee,
+            'totalPrice' => $this->totalPrice,
 
             ];
     }
